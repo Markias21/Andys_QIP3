@@ -917,3 +917,22 @@ origin 최신으로 바뀌었기 때문이다. build_site.py는 낡은 산출물
 **제대로 고치려면.** 수집 계층에서 네이버 업종 코드 → 업종 이름 매핑이 필요하다
 (`collection/naver/`). 코드가 어디서 들어오는지, 섹터와 산업이 정말 같은 값인지부터
 확인해야 한다. 미국 경로(yfinance)는 이름을 그대로 주므로 한국 경로만의 문제다.
+
+## 47. Windows 예약어 티커(`CON`)의 상세 페이지 때문에 Windows에서 checkout이 실패한다
+
+`presentation/builders/detail_pages.py`의 `ticker_filename`은 티커를 그대로 파일명으로 써서
+`docs/stocks/{티커}.html`을 만든다. 티커 `CON`이 있어 `docs/stocks/CON.html`이 커밋돼 있는데,
+`CON`은 Windows 예약 장치명이라 Windows에서는 이 파일을 만들 수 없다. 그 결과 Windows에서
+클론하면 `error: invalid path 'docs/stocks/CON.html'`로 checkout 전체가 실패한다.
+GitHub Actions(리눅스)에서는 문제없이 만들어지므로 자동 수집·배포에는 영향이 없다.
+
+**현재 우회(Windows PC 한정).** 이 저장소에만 `core.protectNTFS=false`로 설정하고,
+non-cone sparse-checkout으로 `!/docs/stocks/CON.html`을 제외했다. 이 PC에서는 해당 파일만
+디스크에 없고 나머지는 정상이다. 커밋·push해도 원격의 `CON.html`은 지워지지 않는다.
+(CLAUDE.md "Windows 로컬 개발 주의사항" 참고.)
+
+**제대로 고치려면.** `ticker_filename`에서 Windows 예약어(CON, PRN, AUX, NUL, COM1~9, LPT1~9,
+확장자 무관·대소문자 무관)를 피하는 이름(예: `CON_.html`)으로 바꾸고, 카드/검색 링크가
+`urlencode(티커)`로 파일명을 만드는 부분(같은 파일 상단 주석 참고)도 같은 함수를 쓰도록 맞춰야 한다.
+기존 `CON.html`은 원격에서 삭제하고, PWA 캐시 목록·외부 링크에 영향이 없는지 확인해야 한다.
+그 뒤에는 위 우회 설정(sparse-checkout 제외, protectNTFS)을 되돌려도 된다.

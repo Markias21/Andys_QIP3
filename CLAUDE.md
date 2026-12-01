@@ -89,6 +89,21 @@ python Andys_QIP2.py   # 실행 후 시장명 입력 (예: NASDAQ, NYSE, KRX, AM
   릴리스(`data-store`)에 자산으로 올려 실행 간 영속시킨다 — 자세한 내용은
   `.claude/STRUCTURE.md`의 자동화 섹션 참고.
 
+### Windows 로컬 개발 주의사항 (코딩 전에 반드시 확인)
+
+- `docs/stocks/CON.html`처럼 **Windows 예약어(CON, PRN, AUX, NUL, COM1~9, LPT1~9)와 같은
+  티커의 상세 페이지는 Windows에서 파일로 만들 수 없다.** 그래서 이 저장소를 Windows에 그냥
+  클론하면 checkout이 실패한다. 현재 Windows PC에서는 다음처럼 설정해 해당 파일만 제외하고 쓴다.
+  - `git config core.protectNTFS false` (이 저장소에만 적용)
+  - `.git/info/sparse-checkout`에 `/*`, `!/docs/stocks/CON.html` (non-cone 모드)
+- 따라서 Windows PC에서는 `docs/stocks/CON.html`이 **디스크에 없다.** 이 파일을 지우거나
+  커밋하려 하지 말고, 없다고 버그로 판단하지 않는다. GitHub(원격)과 Actions(리눅스)에는 정상으로 있다.
+- 상세 페이지 빌드(`presentation/builders/detail_pages.py`)를 Windows에서 로컬 실행하면 예약어
+  티커의 파일 쓰기가 실패할 수 있다. 새 예약어 티커가 생기면 sparse-checkout 제외 목록에 추가한다.
+- 근본 해결(예약어 티커의 파일명 변환)은 아직 하지 않았다 — `.claude/PROBLEMS.md` 47번 참고.
+- 이 저장소는 매우 크다(`.git` 약 3GB 이상). 클론·fetch 중에는 폴더를 옮기거나 지우지 않는다
+  (git이 파일을 잡고 있어 이동이 실패하고 클론이 깨진다).
+
 ## 개발 철학
 
 ### 기존 코드 존중
